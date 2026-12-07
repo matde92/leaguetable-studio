@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LeagueTable Studio – Matchday Results & Fixtures Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;700;800&family=Montserrat:wght@500;700;800&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-app: #0f172a;
+      --bg-panel: #1e293b;
+      --bg-input: #0f172a;
+      --border: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.4;
+    }
+
+    header {
+      background: #020617;
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand { font-weight: 800; font-size: 1.15rem; letter-spacing: -0.5px; }
+    .brand span { color: var(--accent); }
+
+    .nav-links { display: flex; gap: 6px; background: #0f172a; padding: 4px; border-radius: 8px; border: 1px solid var(--border); }
+    .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 6px;
+      transition: 0.15s;
+    }
+    .nav-links a:hover { color: #fff; }
+    .nav-links a.active { background: var(--accent); color: #fff; }
+
+    .header-actions { display: flex; gap: 8px; }
+
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    button:hover { background: var(--accent-hover); }
+    button.secondary { background: #334155; }
+    button.secondary:hover { background: #475569; }
+    button.success { background: #10b981; }
+    button.success:hover { background: #059669; }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 420px 1fr 300px;
+      gap: 16px;
+      padding: 16px;
+      max-width: 1600px;
+      margin: 0 auto;
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      background: #0f172a;
+    }
+    .tab-btn {
+      flex: 1;
+      background: transparent;
+      border-radius: 0;
+      padding: 12px 6px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      border-bottom: 2px solid transparent;
+    }
+    .tab-btn.active {
+      color: #fff;
+      border-bottom-color: var(--accent);
+      background: var(--bg-panel);
+    }
+
+    .tab-content { display: none; padding: 16px; max-height: 82vh; overflow-y: auto; }
+    .tab-content.active { display: block; }
+
+    .control-group { margin-bottom: 16px; }
+    label { display: block; font-size: 0.78rem; color: var(--text-muted); margin-bottom: 5px; font-weight: 600; }
+    input[type="text"], input[type="number"], select, textarea {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+    }
+    input[type="color"] {
+      width: 100%;
+      height: 36px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .match-card {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 8px;
+    }
+    .match-inputs {
+      display: grid;
+      grid-template-columns: 1fr 48px 48px 1fr 28px;
+      gap: 6px;
+      align-items: center;
+    }
+    .match-inputs input { padding: 6px; font-size: 0.8rem; }
+    .match-inputs input.score { text-align: center; font-weight: 700; }
+
+    .preview-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+    }
+    .canvas-container {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      background: #020617;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    canvas {
+      max-width: 100%;
+      max-height: 72vh;
+      height: auto;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+    }
+
+    .ad-slot {
+      background: #0f172a;
+      border: 1px dashed #475569;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      text-align: center;
+      padding: 12px;
+    }
+    .ad-sidebar { height: 600px; width: 100%; }
+    .ad-mobile-banner { width: 100%; min-height: 90px; margin-top: 12px; }
+
+    .preset-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+    .chip:hover { border-color: var(--accent); }
+
+    @media (max-width: 1100px) {
+      .workspace { grid-template-columns: 1fr; }
+      .ad-sidebar { height: 120px; }
+      .tab-content { max-height: none; }
+      canvas { max-height: 55vh; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">LeagueTable<span>Studio</span></div>
+  <nav class="nav-links">
+    <a href="index.html">Standings</a>
+    <a href="matchday.html" class="active">Matchday Results</a>
+    <a href="scorers.html">Top Scorers</a>
+  </nav>
+  <div class="header-actions">
+    <button class="secondary" onclick="savePreset()">Save Setup</button>
+    <button class="success" onclick="downloadPNG()">Download PNG</button>
+  </div>
+</header>
+
+<div class="workspace">
+  <!-- LEFT PANEL -->
+  <div class="panel">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="openTab('tab-matches', this)">1. Matches</button>
+      <button class="tab-btn" onclick="openTab('tab-style', this)">2. Style</button>
+      <button class="tab-btn" onclick="openTab('tab-layout', this)">3. Layout</button>
+    </div>
+
+    <!-- TAB 1: MATCHES -->
+    <div id="tab-matches" class="tab-content active">
+      <div class="row-2 control-group">
+        <div>
+          <label>League / Event Title</label>
+          <input type="text" id="leagueTitle" value="PREMIER DIVISION" oninput="renderCanvas()" />
+        </div>
+        <div>
+          <label>Round / Subtitle</label>
+          <input type="text" id="leagueSubtitle" value="MATCHDAY 14 • FULL TIME" oninput="renderCanvas()" />
+        </div>
+      </div>
+
+      <div class="control-group">
+        <label>Quick Paste (Home, ScoreH, ScoreA, Away or "Team A 2-1 Team B")</label>
+        <textarea id="pasteInput" rows="3" placeholder="Tłoki Gorzyce 3-1 Stal Rzeszów II&#10;JKS Jarosław 1-1 KS Wiązownica"></textarea>
+        <button onclick="parsePastedMatches()" style="width:100%; margin-top:6px;">Import Pasted Matches</button>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <label style="margin:0;">Match List (Leave score empty for Fixtures)</label>
+        <button class="secondary" style="padding:4px 8px; font-size:0.75rem;" onclick="addMatch()">+ Add Match</button>
+      </div>
+
+      <div id="matchesList"></div>
+    </div>
+
+    <!-- TAB 2: STYLE -->
+    <div id="tab-style" class="tab-content">
+      <div class="control-group">
+        <label>1-Click Color Themes</label>
+        <div class="preset-chips">
+          <div class="chip" onclick="applyTheme('#0b1120','#1e293b','#38bdf8','#ffffff')">Champions Night</div>
+          <div class="chip" onclick="applyTheme('#240046','#3c096c','#ff9e00','#ffffff')">Premier Purple</div>
+          <div class="chip" onclick="applyTheme('#f8fafc','#e2e8f0','#0f172a','#0f172a')">Clean Light</div>
+          <div class="chip" onclick="applyTheme('#18181b','#27272a','#eab308','#fafafa')">Retro Gold</div>
+          <div class="chip" onclick="applyTheme('#052e16','#14532d','#4ade80','#ffffff')">Pitch Green</div>
+        </div>
+      </div>
+
+      <div class="row-2 control-group">
+        <div>
+          <label>Background Color</label>
+          <input type="color" id="bgColor" value="#0b1120" oninput="renderCanvas()" />
+        </div>
+        <div>
+          <label>Card Surface Color</label>
+          <input type="color" id="rowColor" value="#1e293b" oninput="renderCanvas()" />
+        </div>
+      </div>
+
+      <div class="row-2 control-group">
+        <div>
+          <label>Accent / Score Box</label>
+          <input type="color" id="accentColor" value="#38bdf8" oninput="renderCanvas()" />
+        </div>
+        <div>
+          <label>Text Color</label>
+          <input type="color" id="textColor" value="#ffffff" oninput="renderCanvas()" />
+        </div>
+      </div>
+
+      <div class="row-2 control-group">
+        <div>
+          <label>Font Family</label>
+          <select id="fontFamily" onchange="renderCanvas()">
+            <option value="Inter">Inter (Modern)</option>
+            <option value="Oswald">Oswald (Condensed Sport)</option>
+            <option value="Montserrat">Montserrat (Bold Geometric)</option>
+            <option value="Bebas Neue">Bebas Neue (Poster)</option>
+          </select>
+        </div>
+        <div>
+          <label>League Logo (Optional)</label>
+          <input type="file" accept="image/*" onchange="handleLogoUpload(event)" style="font-size:0.75rem; padding:5px;" />
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: LAYOUT -->
+    <div id="tab-layout" class="tab-content">
+      <div class="control-group">
+        <label>Export Aspect Ratio</label>
+        <select id="aspectRatio" onchange="renderCanvas()">
+          <option value="1080x1350">4:5 Portrait (1080×1350 – X / Instagram Feed)</option>
+          <option value="1080x1080">1:1 Square (1080×1080 – Universal)</option>
+          <option value="1080x1920">9:16 Vertical (1080×1920 – Stories / TikTok)</option>
+          <option value="1920x1080">16:9 Landscape (1920×1080 – YouTube / Stream)</option>
+        </select>
+      </div>
+
+      <div class="row-2 control-group">
+        <div>
+          <label>Card Spacing</label>
+          <input type="range" id="rowSpacing" min="6" max="26" value="14" oninput="renderCanvas()" />
+        </div>
+        <div>
+          <label>Corner Radius</label>
+          <input type="range" id="borderRadius" min="0" max="24" value="10" oninput="renderCanvas()" />
+        </div>
+      </div>
+
+      <div class="control-group">
+        <label>Footer Credit / Handle</label>
+        <input type="text" id="footerText" value="@YourLeagueHandle • Generated with LeagueTable Studio" oninput="renderCanvas()" />
+      </div>
+    </div>
+  </div>
+
+  <!-- CENTER PANEL -->
+  <div class="panel preview-area">
+    <div class="canvas-container">
+      <canvas id="matchCanvas" width="1080" height="1350"></canvas>
+    </div>
+
+    <div class="ad-slot ad-mobile-banner">
+      <strong>AD SENSE BANNER SLOT (728×90 / Responsive)</strong>
+      <span>Paste your Google AdSense unit code inside this container</span>
+    </div>
+
+    <button class="success" onclick="downloadPNG()" style="width:100%; margin-top:12px; padding:14px; font-size:1rem;">
+      Download High-Res PNG Graphic
+    </button>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div>
+    <div class="ad-slot ad-sidebar">
+      <strong>AD SENSE SIDEBAR (300×600)</strong>
+      <p style="margin-top:8px;">High-RPM sticky display unit while users build their matchday graphics.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  let matches = [
+    { home: "Tłoki Gorzyce", hScore: "3", aScore: "1", away: "Stal Rzeszów II", note: "FT" },
+    { home: "Izolator Boguchwała", hScore: "2", aScore: "0", away: "Stal Łańcut", note: "FT" },
+    { home: "JKS Jarosław", hScore: "1", aScore: "1", away: "KS Wiązownica", note: "FT" },
+    { home: "Sokół Sieniawa", hScore: "4", aScore: "2", away: "Radomyślanka", note: "FT" }
+  ];
+
+  let uploadedLogo = null;
+
+  function openTab(tabId, btn) {
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  function renderMatchInputs() {
+    const list = document.getElementById('matchesList');
+    list.innerHTML = '';
+    matches.forEach((m, idx) => {
+      const div = document.createElement('div');
+      div.className = 'match-card';
+      div.innerHTML = `
+        <div class="match-inputs">
+          <input type="text" value="${m.home}" placeholder="Home" oninput="updateMatch(${idx}, 'home', this.value)" />
+          <input type="text" class="score" value="${m.hScore}" placeholder="-" oninput="updateMatch(${idx}, 'hScore', this.value)" />
+          <input type="text" class="score" value="${m.aScore}" placeholder="-" oninput="updateMatch(${idx}, 'aScore', this.value)" />
+          <input type="text" value="${m.away}" placeholder="Away" oninput="updateMatch(${idx}, 'away', this.value)" />
+          <button class="secondary" style="padding:5px 0;" onclick="removeMatch(${idx})">×</button>
+        </div>
+        <div style="margin-top:6px;">
+          <input type="text" value="${m.note || ''}" placeholder="Optional sub-info (e.g. Sun 15:00 / Goals: Kowalski 12', 44')" style="font-size:0.75rem; padding:5px 8px;" oninput="updateMatch(${idx}, 'note', this.value)" />
+        </div>
+      `;
+      list.appendChild(div);
+    });
+  }
+
+  function updateMatch(idx, field, val) {
+    matches[idx][field] = val;
+    renderCanvas();
+  }
+
+  function addMatch() {
+    matches.push({ home: "Home FC", hScore: "0", aScore: "0", away: "Away FC", note: "" });
+    renderMatchInputs();
+    renderCanvas();
+  }
+
+  function removeMatch(idx) {
+    matches.splice(idx, 1);
+    renderMatchInputs();
+    renderCanvas();
+  }
+
+  function parsePastedMatches() {
+    const raw = document.getElementById('pasteInput').value.trim();
+    if (!raw) return;
+    const lines = raw.split(/\r?\n/);
+    const parsed = [];
+    lines.forEach(line => {
+      const scoreRegex = line.match(/^(.+?)\s+(\d+)\s*[-:]\s*(\d+)\s+(.+)$/);
+      if (scoreRegex) {
+        parsed.push({
+          home: scoreRegex[1].trim(),
+          hScore: scoreRegex[2],
+          aScore: scoreRegex[3],
+          away: scoreRegex[4].trim(),
+          note: ""
+        });
+      } else {
+        const cols = line.split(/\t|;|,/).map(c => c.trim());
+        if (cols.length >= 4) {
+          parsed.push({ home: cols[0], hScore: cols[1], aScore: cols[2], away: cols[3], note: cols[4] || "" });
+        }
+      }
+    });
+    if (parsed.length > 0) {
+      matches = parsed;
+      renderMatchInputs();
+      renderCanvas();
+    }
+  }
+
+  function handleLogoUpload(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (evt) => {
+      const img = new Image();
+      img.onload = () => { uploadedLogo = img; renderCanvas(); };
+      img.src = evt.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function applyTheme(bg, row, accent, text) {
+    document.getElementById('bgColor').value = bg;
+    document.getElementById('rowColor').value = row;
+    document.getElementById('accentColor').value = accent;
+    document.getElementById('textColor').value = text;
+    renderCanvas();
+  }
+
+  function drawRoundedRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  function renderCanvas() {
+    const canvas = document.getElementById('matchCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const [W, H] = document.getElementById('aspectRatio').value.split('x').map(Number);
+    canvas.width = W;
+    canvas.height = H;
+
+    const bgColor = document.getElementById('bgColor').value;
+    const rowColor = document.getElementById('rowColor').value;
+    const accentColor = document.getElementById('accentColor').value;
+    const textColor = document.getElementById('textColor').value;
+    const font = document.getElementById('fontFamily').value;
+
+    const title = document.getElementById('leagueTitle').value;
+    const subtitle = document.getElementById('leagueSubtitle').value;
+    const footerText = document.getElementById('footerText').value;
+
+    const gap = parseInt(document.getElementById('rowSpacing').value);
+    const radius = parseInt(document.getElementById('borderRadius').value);
+
+    ctx.fillStyle = bgColor;
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.fillStyle = accentColor;
+    ctx.fillRect(0, 0, W, 14);
+
+    const padX = Math.round(W * 0.06);
+    let cursorY = 75;
+
+    if (uploadedLogo) {
+      ctx.drawImage(uploadedLogo, W - padX - 95, 45, 95, 95);
+    }
+
+    ctx.fillStyle = accentColor;
+    ctx.font = `700 24px "${font}", sans-serif`;
+    ctx.textAlign = "left";
+    ctx.fillText(subtitle.toUpperCase(), padX, cursorY);
+
+    cursorY += 54;
+    ctx.fillStyle = textColor;
+    ctx.font = `800 54px "${font}", sans-serif`;
+    ctx.fillText(title.toUpperCase(), padX, cursorY);
+
+    cursorY += 45;
+
+    const cardW = W - padX * 2;
+    const availableH = H - cursorY - 100;
+    const count = Math.max(matches.length, 1);
+    const cardH = Math.min(125, Math.floor((availableH - gap * (count - 1)) / count));
+    const fontSize = Math.max(20, Math.min(30, Math.round(cardH * 0.28)));
+
+    matches.forEach((m, i) => {
+      const y = cursorY + i * (cardH + gap);
+
+      drawRoundedRect(ctx, padX, y, cardW, cardH, radius);
+      ctx.fillStyle = rowColor;
+      ctx.fill();
+
+      const hasNote = m.note && m.note.trim().length > 0;
+      const centerY = hasNote ? y + cardH * 0.42 : y + cardH * 0.54;
+
+      // Score Pill in Center
+      const pillW = 140;
+      const pillH = Math.min(54, cardH * 0.56);
+      const pillX = W / 2 - pillW / 2;
+      const pillY = centerY - pillH * 0.68;
+
+      drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 8);
+      ctx.fillStyle = accentColor;
+      ctx.fill();
+
+      // Score Text
+      const isFixture = m.hScore === "" && m.aScore === "";
+      const scoreLabel = isFixture ? "VS" : `${m.hScore} : ${m.aScore}`;
+      ctx.fillStyle = bgColor;
+      ctx.font = `800 ${fontSize + 2}px "${font}", sans-serif`;
+      ctx.textAlign = "center";
+      ctx.fillText(scoreLabel, W / 2, pillY + pillH * 0.72);
+
+      // Home Team
+      ctx.fillStyle = textColor;
+      ctx.font = `700 ${fontSize}px "${font}", sans-serif`;
+      ctx.textAlign = "right";
+      ctx.fillText(m.home, pillX - 24, centerY + 4);
+
+      // Away Team
+      ctx.textAlign = "left";
+      ctx.fillText(m.away, pillX + pillW + 24, centerY + 4);
+
+      // Optional Note / Scorers / Kickoff
+      if (hasNote) {
+        ctx.fillStyle = textColor;
+        ctx.globalAlpha = 0.65;
+        ctx.font = `500 ${Math.max(15, fontSize - 9)}px "${font}", sans-serif`;
+        ctx.textAlign = "center";
+        ctx.fillText(m.note, W / 2, y + cardH * 0.84);
+        ctx.globalAlpha = 1.0;
+      }
+    });
+
+    // Footer
+    ctx.fillStyle = textColor;
+    ctx.globalAlpha = 0.6;
+    ctx.font = `500 17px "${font}", sans-serif`;
+    ctx.textAlign = "center";
+    ctx.fillText(footerText, W / 2, H - 42);
+    ctx.globalAlpha = 1.0;
+  }
+
+  function downloadPNG() {
+    const canvas = document.getElementById('matchCanvas');
+    const link = document.createElement('a');
+    link.download = `matchday-${Date.now()}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  }
+
+  function savePreset() {
+    const state = {
+      matches,
+      leagueTitle: document.getElementById('leagueTitle').value,
+      leagueSubtitle: document.getElementById('leagueSubtitle').value,
+      bgColor: document.getElementById('bgColor').value,
+      rowColor: document.getElementById('rowColor').value,
+      accentColor: document.getElementById('accentColor').value,
+      textColor: document.getElementById('textColor').value,
+      fontFamily: document.getElementById('fontFamily').value,
+      footerText: document.getElementById('footerText').value
+    };
+    localStorage.setItem('matchdayStudio_v1', JSON.stringify(state));
+    alert('Matchday setup saved!');
+  }
+
+  function loadPreset() {
+    const saved = localStorage.getItem('matchdayStudio_v1');
+    if (!saved) return;
+    const s = JSON.parse(saved);
+    if (s.matches) matches = s.matches;
+    Object.keys(s).forEach(k => {
+      if (k !== 'matches' && document.getElementById(k)) {
+        document.getElementById(k).value = s[k];
+      }
+    });
+  }
+
+  loadPreset();
+  renderMatchInputs();
+  document.fonts.ready.then(() => renderCanvas());
+</script>
+</body>
+</html>
