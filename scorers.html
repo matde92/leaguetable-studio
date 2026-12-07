@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LeagueTable Studio – Top Scorers & Golden Boot Graphics Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;700;800&family=Montserrat:wght@500;700;800&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-app: #0f172a;
+      --bg-panel: #1e293b;
+      --bg-input: #0f172a;
+      --border: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.4;
+    }
+
+    header {
+      background: #020617;
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand { font-weight: 800; font-size: 1.15rem; letter-spacing: -0.5px; }
+    .brand span { color: var(--accent); }
+
+    .nav-links { display: flex; gap: 6px; background: #0f172a; padding: 4px; border-radius: 8px; border: 1px solid var(--border); }
+    .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 6px;
+      transition: 0.15s;
+    }
+    .nav-links a:hover { color: #fff; }
+    .nav-links a.active { background: var(--accent); color: #fff; }
+
+    .header-actions { display: flex; gap: 8px; }
+
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    button:hover { background: var(--accent-hover); }
+    button.secondary { background: #334155; }
+    button.secondary:hover { background: #475569; }
+    button.success { background: #10b981; }
+    button.success:hover { background: #059669; }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 420px 1fr 300px;
+      gap: 16px;
+      padding: 16px;
+      max-width: 1600px;
+      margin: 0 auto;
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      background: #0f172a;
+    }
+    .tab-btn {
+      flex: 1;
+      background: transparent;
+      border-radius: 0;
+      padding: 12px 6px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      border-bottom: 2px solid transparent;
+    }
+    .tab-btn.active {
+      color: #fff;
+      border-bottom-color: var(--accent);
+      background: var(--bg-panel);
+    }
+
+    .tab-content { display: none; padding: 16px; max-height: 82vh; overflow-y: auto; }
+    .tab-content.active { display: block; }
+
+    .control-group { margin-bottom: 16px; }
+    label { display: block; font-size: 0.78rem; color: var(--text-muted); margin-bottom: 5px; font-weight: 600; }
+    input[type="text"], input[type="number"], select, textarea {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+    }
+    input[type="color"] {
+      width: 100%;
+      height: 36px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .data-table-wrap { overflow-x: auto; margin-top: 10px; border: 1px solid var(--border); border-radius: 6px; }
+    table.editor-grid { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+    table.editor-grid th, table.editor-grid td {
+      border-bottom: 1px solid var(--border);
+      padding: 4px;
+      text-align: center;
+    }
+    table.editor-grid th { background: #0f172a; color: var(--text-muted); }
+    table.editor-grid input {
+      padding: 4px;
+      font-size: 0.78rem;
+      text-align: center;
+      border: 1px solid transparent;
+      background: transparent;
+    }
+    table.editor-grid input:focus { border-color: var(--accent); background: #0f172a; outline: none; }
+    table.editor-grid input.player-name { text-align: left; min-width: 115px; }
+    table.editor-grid input.club-name { text-align: left; min-width: 95px; }
+
+    .preview-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+    }
+    .canvas-container {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      background: #020617;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    canvas {
+      max-width: 100%;
+      max-height: 72vh;
+      height: auto;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+    }
+
+    .ad-slot {
+      background: #0f172a;
+      border: 1px dashed #475569;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      text-align: center;
+      padding: 12px;
+    }
+    .ad-sidebar { height: 600px; width: 100%; }
+    .ad-mobile-banner { width: 100%; min-height: 90px; margin-top: 12px; }
+
+    .preset-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+    .chip:hover { border-color: var(--accent); }
+
+    .checkbox-row { display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.8rem; }
+    .checkbox-row label { display: flex; align-items: center; gap: 5px; color: var(--text-main); cursor: pointer; }
+
+    @media (max-width: 1100px) {
+      .workspace { grid-template-columns: 1fr; }
+      .ad-sidebar { height: 120px; }
+      .tab-content { max-height: none; }
+      canvas { max-height: 55vh; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">LeagueTable<span>Studio</span></div>
+  <nav class="nav-links">
+    <a href="index.html">Standings</a>
+    <a href="matchday.html">Matchday Results</a>
+    <a href="scorers.html" class="active">Top Scorers</a>
+  </nav>
+  <div class="header-actions">
+    <button class="secondary" onclick="savePreset()">Save Setup</button>
+    <button class="success" onclick="downloadPNG()">Download PNG</button>
+  </div>
+</header>
+
+<div class="workspace">
+  <!-- LEFT PANEL -->
+  <div class="panel">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="openTab('tab-players', this)">1. Scorers</button>
+      <button class="tab-btn" onclick="openTab('tab-style', this)">2. Style</button>
+      <button class="tab-btn" onclick="openTab('tab-layout', this)">3. Layout</button>
+    </div>
+
+    <!-- TAB 1: PLAYERS -->
+    <div id="tab-players" class="tab-content active">
+      <div class="row-2 control-group">
+        <div>
+          <label>Title</label>
+          <input type="text" id="leagueTitle" value="TOP SCORERS" oninput="renderCanvas()" />
+        </div>
+        <div>
+          <label>Subtitle / Season</label>
+          <input type="text" id="leagueSubtitle" value="PREMIER DIVISION • AFTER MD 14" oninput="renderCanvas()" />
+        </div>
+      </div>
+
+      <div class="control-group">
+        <label>Paste from Excel / CSV (Player, Club, Goals, Assists, Pens)</label>
+        <textarea id="pasteInput" rows="3" placeholder="Jan Kowalski, Tłoki Gorzyce, 14, 4, 2&#10;Own Goal (OG), Various, 3, 0, 0"></textarea>
+        <div class="checkbox-row" style="margin-top:6px;">
+          <label><input type="checkbox" id="excludeOG" checked> Auto-exclude Own Goals (OG / sam.)</label>
+          <label><input type="checkbox" id="autoSort" checked> Sort by Goals</label>
+        </div>
+        <div style="display:flex; gap:8px; margin-top:8px;">
+          <button onclick="parsePastedPlayers()" style="flex:1;">Import Pasted List</button>
+          <label style="background:#334155; color:#fff; padding:8px 12px; border-radius:6px; cursor:pointer; margin:0; display:flex; align-items:center;">
+            Upload CSV <input type="file" accept=".csv,.txt" onchange="handleCSVUpload(event)" style="display:none;" />
+          </label>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <label style="margin:0;">Players List (Top 10 shown on graphic)</label>
+        <button class="secondary" style="padding:4px 8px; font-size:0.75rem;" onclick="addPlayerRow()">+ Add Player</button>
+      </div>
+
+      <div class="data-table-wrap">
+        <table class="editor-grid">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Player</th>
+              <th>Club</th>
+              <th>G</th>
+              <th>A</th>
+              <th>Pen</th>
+              <th>×</th>
+            </tr>
+          </thead>
+          <tbody id="editorBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 2: STYLE -->
+    <div id="tab-style" class="tab-content">
+      <div class="control-group">
+        <label>1-Click Color Themes</label>
+        <div class="preset-chips">
+          <div class="chip" onclick="applyTheme('#0b1120','#1e293b','#eab308','#ffffff')">Golden Boot</div>
+          <div class="chip" onclick="applyTheme('#0b1120','#1e293b','#38bdf8','#ffffff')">Champions Night</div>
+          <div class="chip" onclick="applyTheme('#240046','#3c096c','#ff9e00','#ffffff')">Premier Purple</div>
+          <div class="chip" onclick="applyTheme('#f8fafc','#e2e8f0','#0f172a','#0f172a')">Clean Light</div>
+          <div class="chip" onclick="applyTheme('#052e16','#14532d','#4ade80','#ffffff')">Pitch Green</div>
+        </div>
+      </div>
+
+      <div class="row-2 control-group">
+        <div>
+          <label>Background Color</label>
+          <input type="color" id="bgColor" value="#0b1120" oninput="renderCanvas()" />
+        </div>
+        <div>
+          <label>Row Surface Color</label>
+          <input type="color" id="rowColor" value="#1e293b" oninput="renderCanvas()" />
+        </div>
+      </div>
+
+      <div class="row-2 control-group">
+        <div>
+          <label>Accent / Leader Color</label>
+          <input type="color" id="accentColor" value="#eab308" oninput="renderCanvas()" />
+        </div>
+        <div>
+          <label>Text Color</label>
+          <input type="color" id="textColor" value="#ffffff" oninput="renderCanvas()" />
+        </div>
+      </div>
+
+      <div class="row-2 control-group">
+        <div>
+          <label>Font Family</label>
+          <select id="fontFamily" onchange="renderCanvas()">
+            <option value="Inter">Inter (Modern)</option>
+            <option value="Oswald">Oswald (Condensed Sport)</option>
+            <option value="Montserrat">Montserrat (Bold Geometric)</option>
+            <option value="Bebas Neue">Bebas Neue (Poster)</option>
+          </select>
+        </div>
+        <div>
+          <label>League Logo (Optional)</label>
+          <input type="file" accept="image/*" onchange="handleLogoUpload(event)" style="font-size:0.75rem; padding:5px;" />
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: LAYOUT -->
+    <div id="tab-layout" class="tab-content">
+      <div class="control-group">
+        <label>Export Aspect Ratio</label>
+        <select id="aspectRatio" onchange="renderCanvas()">
+          <option value="1080x1350">4:5 Portrait (1080×1350 – X / Instagram Feed)</option>
+          <option value="1080x1080">1:1 Square (1080×1080 – Universal)</option>
+          <option value="1080x1920">9:16 Vertical (1080×1920 – Stories / TikTok)</option>
+          <option value="1920x1080">16:9 Landscape (1920×1080 – YouTube / Stream)</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label>Visible Columns & Options</label>
+        <div class="checkbox-row">
+          <label><input type="checkbox" id="colClub" checked onchange="renderCanvas()"> Club Name</label>
+          <label><input type="checkbox" id="colAssists" checked onchange="renderCanvas()"> Assists (A)</label>
+          <label><input type="checkbox" id="colPens" checked onchange="renderCanvas()"> Penalties (PEN)</label>
+          <label><input type="checkbox" id="highlightLeader" checked onchange="renderCanvas()"> Highlight #1 Leader</label>
+        </div>
+      </div>
+
+      <div class="row-2 control-group">
+        <div>
+          <label>Max Players Shown</label>
+          <input type="number" id="maxRows" min="5" max="15" value="10" oninput="renderCanvas()" />
+        </div>
+        <div>
+          <label>Row Spacing</label>
+          <input type="range" id="rowSpacing" min="4" max="20" value="8" oninput="renderCanvas()" />
+        </div>
+      </div>
+
+      <div class="control-group">
+        <label>Footer Credit / Handle</label>
+        <input type="text" id="footerText" value="@YourLeagueHandle • Generated with LeagueTable Studio" oninput="renderCanvas()" />
+      </div>
+    </div>
+  </div>
+
+  <!-- CENTER PANEL -->
+  <div class="panel preview-area">
+    <div class="canvas-container">
+      <canvas id="scorersCanvas" width="1080" height="1350"></canvas>
+    </div>
+
+    <div class="ad-slot ad-mobile-banner">
+      <strong>AD SENSE BANNER SLOT (728×90 / Responsive)</strong>
+      <span>Paste your Google AdSense unit code inside this container</span>
+    </div>
+
+    <button class="success" onclick="downloadPNG()" style="width:100%; margin-top:12px; padding:14px; font-size:1rem;">
+      Download High-Res PNG Graphic
+    </button>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div>
+    <div class="ad-slot ad-sidebar">
+      <strong>AD SENSE SIDEBAR (300×600)</strong>
+      <p style="margin-top:8px;">High-RPM sticky display unit while users customize Top Scorers graphics.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  let players = [
+    { name: "Kamil Nowak", club: "Tłoki Gorzyce", goals: 14, assists: 5, pens: 2 },
+    { name: "Michał Zieliński", club: "Stal Rzeszów II", goals: 12, assists: 3, pens: 1 },
+    { name: "Dawid Mazur", club: "Izolator Boguchwała", goals: 11, assists: 6, pens: 0 },
+    { name: "Piotr Wójcik", club: "JKS Jarosław", goals: 9, assists: 2, pens: 3 },
+    { name: "Jakub Kaczmarek", club: "KS Wiązownica", goals: 8, assists: 4, pens: 0 },
+    { name: "Tomasz Lewandowski", club: "Tłoki Gorzyce", goals: 7, assists: 7, pens: 1 },
+    { name: "Mateusz Kamiński", club: "Sokół Sieniawa", goals: 7, assists: 1, pens: 0 },
+    { name: "Bartosz Szymański", club: "Stal Rzeszów II", goals: 6, assists: 4, pens: 0 }
+  ];
+
+  let uploadedLogo = null;
+
+  function openTab(tabId, btn) {
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  function renderEditorGrid() {
+    const tbody = document.getElementById('editorBody');
+    tbody.innerHTML = '';
+    players.forEach((p, idx) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${idx + 1}</td>
+        <td><input class="player-name" value="${p.name}" onchange="updatePlayer(${idx}, 'name', this.value)"></td>
+        <td><input class="club-name" value="${p.club}" onchange="updatePlayer(${idx}, 'club', this.value)"></td>
+        <td><input type="number" value="${p.goals}" style="width:40px; font-weight:bold;" onchange="updatePlayer(${idx}, 'goals', +this.value)"></td>
+        <td><input type="number" value="${p.assists}" style="width:36px" onchange="updatePlayer(${idx}, 'assists', +this.value)"></td>
+        <td><input type="number" value="${p.pens}" style="width:36px" onchange="updatePlayer(${idx}, 'pens', +this.value)"></td>
+        <td><button class="secondary" style="padding:2px 6px;" onclick="removePlayer(${idx})">×</button></td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function updatePlayer(idx, field, val) {
+    players[idx][field] = val;
+    renderCanvas();
+  }
+
+  function addPlayerRow() {
+    players.push({ name: "New Player", club: "Club FC", goals: 1, assists: 0, pens: 0 });
+    renderEditorGrid();
+    renderCanvas();
+  }
+
+  function removePlayer(idx) {
+    players.splice(idx, 1);
+    renderEditorGrid();
+    renderCanvas();
+  }
+
+  function isOwnGoal(name) {
+    const lower = name.toLowerCase();
+    return lower.includes('own goal') || lower.includes('(og)') || lower.includes('samobój') || lower.includes('(sam');
+  }
+
+  function parsePastedPlayers() {
+    const raw = document.getElementById('pasteInput').value.trim();
+    if (!raw) return;
+    const excludeOG = document.getElementById('excludeOG').checked;
+    const autoSort = document.getElementById('autoSort').checked;
+
+    const lines = raw.split(/\r?\n/);
+    let parsed = [];
+    lines.forEach(line => {
+      const cols = line.split(/\t|;|,/).map(c => c.trim());
+      if (cols.length >= 2 && isNaN(cols[0])) {
+        const name = cols[0];
+        if (excludeOG && isOwnGoal(name)) return;
+        // Handle formats: [Name, Club, Goals, Assists, Pens] OR [Name, Goals]
+        if (cols.length === 2) {
+          parsed.push({ name, club: "", goals: parseInt(cols[1]) || 0, assists: 0, pens: 0 });
+        } else {
+          parsed.push({
+            name,
+            club: cols[1] || "",
+            goals: parseInt(cols[2]) || 0,
+            assists: parseInt(cols[3]) || 0,
+            pens: parseInt(cols[4]) || 0
+          });
+        }
+      }
+    });
+
+    if (autoSort) {
+      parsed.sort((a, b) => b.goals - a.goals || b.assists - a.assists);
+    }
+
+    if (parsed.length > 0) {
+      players = parsed;
+      renderEditorGrid();
+      renderCanvas();
+    }
+  }
+
+  function handleCSVUpload(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (evt) => {
+      document.getElementById('pasteInput').value = evt.target.result;
+      parsePastedPlayers();
+    };
+    reader.readAsText(file);
+  }
+
+  function handleLogoUpload(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (evt) => {
+      const img = new Image();
+      img.onload = () => { uploadedLogo = img; renderCanvas(); };
+      img.src = evt.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function applyTheme(bg, row, accent, text) {
+    document.getElementById('bgColor').value = bg;
+    document.getElementById('rowColor').value = row;
+    document.getElementById('accentColor').value = accent;
+    document.getElementById('textColor').value = text;
+    renderCanvas();
+  }
+
+  function drawRoundedRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  function renderCanvas() {
+    const canvas = document.getElementById('scorersCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const [W, H] = document.getElementById('aspectRatio').value.split('x').map(Number);
+    canvas.width = W;
+    canvas.height = H;
+
+    const bgColor = document.getElementById('bgColor').value;
+    const rowColor = document.getElementById('rowColor').value;
+    const accentColor = document.getElementById('accentColor').value;
+    const textColor = document.getElementById('textColor').value;
+    const font = document.getElementById('fontFamily').value;
+
+    const title = document.getElementById('leagueTitle').value;
+    const subtitle = document.getElementById('leagueSubtitle').value;
+    const footerText = document.getElementById('footerText').value;
+
+    const showClub = document.getElementById('colClub').checked;
+    const showAssists = document.getElementById('colAssists').checked;
+    const showPens = document.getElementById('colPens').checked;
+    const highlightLeader = document.getElementById('highlightLeader').checked;
+
+    const maxRows = parseInt(document.getElementById('maxRows').value) || 10;
+    const gap = parseInt(document.getElementById('rowSpacing').value);
+
+    ctx.fillStyle = bgColor;
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.fillStyle = accentColor;
+    ctx.fillRect(0, 0, W, 14);
+
+    const padX = Math.round(W * 0.06);
+    let cursorY = 75;
+
+    if (uploadedLogo) {
+      ctx.drawImage(uploadedLogo, W - padX - 95, 45, 95, 95);
+    }
+
+    ctx.fillStyle = accentColor;
+    ctx.font = `700 24px "${font}", sans-serif`;
+    ctx.textAlign = "left";
+    ctx.fillText(subtitle.toUpperCase(), padX, cursorY);
+
+    cursorY += 54;
+    ctx.fillStyle = textColor;
+    ctx.font = `800 54px "${font}", sans-serif`;
+    ctx.fillText(title.toUpperCase(), padX, cursorY);
+
+    cursorY += 45;
+
+    // Header
+    const tableW = W - padX * 2;
+    ctx.fillStyle = accentColor;
+    ctx.font = `700 20px "${font}", sans-serif`;
+
+    const xRank = padX + 30;
+    const xPlayer = padX + 75;
+    const xGoals = W - padX - 45;
+    let nextRight = xGoals - 90;
+
+    let xPens = null, xAssists = null;
+    if (showPens) { xPens = nextRight; nextRight -= 85; }
+    if (showAssists) { xAssists = nextRight; nextRight -= 85; }
+
+    ctx.textAlign = "center";
+    ctx.fillText("#", xRank, cursorY);
+    ctx.textAlign = "left";
+    ctx.fillText("PLAYER", xPlayer, cursorY);
+    ctx.textAlign = "center";
+    if (showAssists) ctx.fillText("AST", xAssists, cursorY);
+    if (showPens) ctx.fillText("PEN", xPens, cursorY);
+    ctx.fillText("GOALS", xGoals, cursorY);
+
+    cursorY += 18;
+
+    const visiblePlayers = players.slice(0, maxRows);
+    const count = Math.max(visiblePlayers.length, 1);
+    const availableH = H - cursorY - 95;
+    const rowH = Math.min(76, Math.floor((availableH - gap * (count - 1)) / count));
+    const fontSize = Math.max(19, Math.min(27, Math.round(rowH * 0.38)));
+
+    visiblePlayers.forEach((p, i) => {
+      const rank = i + 1;
+      const y = cursorY + i * (rowH + gap);
+      const isFirst = rank === 1 && highlightLeader;
+
+      drawRoundedRect(ctx, padX, y, tableW, rowH, 8);
+      ctx.fillStyle = isFirst ? accentColor : rowColor;
+      ctx.fill();
+
+      const rowTextColor = isFirst ? bgColor : textColor;
+      const rowAccentColor = isFirst ? bgColor : accentColor;
+
+      const hasClub = showClub && p.club && p.club.trim().length > 0;
+      const nameY = hasClub ? y + rowH * 0.44 : y + rowH * 0.56;
+
+      // Rank
+      ctx.fillStyle = rowAccentColor;
+      ctx.font = `800 ${fontSize + 2}px "${font}", sans-serif`;
+      ctx.textAlign = "center";
+      ctx.fillText(rank, xRank, y + rowH * 0.57);
+
+      // Player Name
+      ctx.fillStyle = rowTextColor;
+      ctx.font = `700 ${fontSize}px "${font}", sans-serif`;
+      ctx.textAlign = "left";
+      ctx.fillText(p.name, xPlayer, nameY);
+
+      // Club Subtitle
+      if (hasClub) {
+        ctx.fillStyle = rowTextColor;
+        ctx.globalAlpha = 0.72;
+        ctx.font = `500 ${Math.max(14, fontSize - 8)}px "${font}", sans-serif`;
+        ctx.fillText(p.club.toUpperCase(), xPlayer, y + rowH * 0.80);
+        ctx.globalAlpha = 1.0;
+      }
+
+      // Stats
+      const midY = y + rowH * 0.57;
+      ctx.textAlign = "center";
+      ctx.fillStyle = rowTextColor;
+      ctx.font = `600 ${fontSize - 1}px "${font}", sans-serif`;
+
+      if (showAssists) ctx.fillText(p.assists, xAssists, midY);
+      if (showPens) ctx.fillText(p.pens, xPens, midY);
+
+      // Goals
+      ctx.fillStyle = rowAccentColor;
+      ctx.font = `800 ${fontSize + 4}px "${font}", sans-serif`;
+      ctx.fillText(p.goals, xGoals, midY);
+    });
+
+    // Footer
+    ctx.fillStyle = textColor;
+    ctx.globalAlpha = 0.6;
+    ctx.font = `500 17px "${font}", sans-serif`;
+    ctx.textAlign = "center";
+    ctx.fillText(footerText, W / 2, H - 40);
+    ctx.globalAlpha = 1.0;
+  }
+
+  function downloadPNG() {
+    const canvas = document.getElementById('scorersCanvas');
+    const link = document.createElement('a');
+    link.download = `top-scorers-${Date.now()}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  }
+
+  function savePreset() {
+    const state = {
+      players,
+      leagueTitle: document.getElementById('leagueTitle').value,
+      leagueSubtitle: document.getElementById('leagueSubtitle').value,
+      bgColor: document.getElementById('bgColor').value,
+      rowColor: document.getElementById('rowColor').value,
+      accentColor: document.getElementById('accentColor').value,
+      textColor: document.getElementById('textColor').value,
+      fontFamily: document.getElementById('fontFamily').value,
+      footerText: document.getElementById('footerText').value
+    };
+    localStorage.setItem('scorersStudio_v1', JSON.stringify(state));
+    alert('Top Scorers setup saved!');
+  }
+
+  function loadPreset() {
+    const saved = localStorage.getItem('scorersStudio_v1');
+    if (!saved) return;
+    const s = JSON.parse(saved);
+    if (s.players) players = s.players;
+    Object.keys(s).forEach(k => {
+      if (k !== 'players' && document.getElementById(k)) {
+        document.getElementById(k).value = s[k];
+      }
+    });
+  }
+
+  loadPreset();
+  renderEditorGrid();
+  document.fonts.ready.then(() => renderCanvas());
+</script>
+</body>
+</html>
